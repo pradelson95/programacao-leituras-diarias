@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeituraDiária — Programação de Leituras</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Ícones (Lucide Icons) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Barra de Navegação Superior -->
+    <header class="navbar">
+        <div class="nav-left">
+            <div class="logo">
+                <i data-lucide="book-open" class="logo-icon"></i>
+                <span>Leitura<strong>Diária</strong></span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active"><i data-lucide="calendar"></i> Calendário</a>
+                <a href="#"><i data-lucide="users"></i> Leitores</a>
+                <a href="#"><i data-lucide="library"></i> Textos e Livros</a>
+                <a href="#"><i data-lucide="bar-chart-2"></i> Estatísticas</a>
+                <a href="#"><i data-lucide="settings"></i> Configurações</a>
+            </nav>
+        </div>
+        <div class="nav-right">
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="searchInput" placeholder="Pesquisar leitor ou texto...">
+            </div>
+            <button class="icon-btn" title="Notificações">
+                <i data-lucide="bell"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="container">
+        <!-- Cabeçalho da Página -->
+        <div class="page-header">
+            <div>
+                <h1>Programação de Leituras Diárias</h1>
+                <p class="subtitle">Atribuição de datas, leitores e textos para o plano de leitura comunitária</p>
+            </div>
+        </div>
+
+        <!-- Barra de Controles -->
+        <div class="controls-bar">
+            <div class="date-controls">
+                <button class="nav-arrow" id="prevMonth"><i data-lucide="chevron-left"></i></button>
+                <span class="current-month" id="currentMonthLabel">Dezembro 2026</span>
+                <button class="nav-arrow" id="nextMonth"><i data-lucide="chevron-right"></i></button>
+                <button class="btn-outline" id="todayBtn">Hoje</button>
+            </div>
+
+            <div class="action-controls">
+                <select class="btn-outline" id="groupFilter">
+                    <option value="Todos">Grupo: Comunidade</option>
+                    <option value="Jovens">Grupo: Jovens</option>
+                    <option value="Adultos">Grupo: Adultos</option>
+                </select>
+
+                <div class="view-toggle">
+                    <button class="toggle-btn active" id="listViewBtn"><i data-lucide="list"></i> Lista</button>
+                    <button class="toggle-btn" id="calViewBtn"><i data-lucide="calendar-days"></i> Calendário</button>
+                </div>
+
+                <button class="btn-primary" id="openModalBtn">
+                    <i data-lucide="plus"></i> Programar Leitura
+                </button>
+                <button class="btn-outline" id="generatePdfBtn">
+                    <i data-lucide="file-down"></i> Gerar PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Cards de Resumo (Sem "Leitores Ativos") -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="calendar-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Dias programados:</span>
+                    <span class="stat-value" id="totalDaysStat">0/31</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="book-open-check"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Leitura de hoje:</span>
+                    <span class="stat-value" id="todayReadingStat">Nenhuma leitura</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="clock"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Próxima leitura:</span>
+                    <span class="stat-value" id="nextReadingStat">Nenhuma próxima leitura</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Área Principal + Barra Lateral -->
+        <div class="content-layout">
+            <!-- Tabela de Leituras -->
+            <div class="card table-card">
+                <table class="readings-table">
+                    <thead>
+                        <tr>
+                            <th>DATA E DIA</th>
+                            <th>LEITOR ATRIBUÍDO</th>
+                            <th>TEXTO / LEITURA</th>
+                            <th>HORÁRIO</th>
+                            <th>STATUS</th>
+                            <th>AÇÕES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="readingsTableBody">
+                        <!-- Gerado dinamicamente via script.js -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Barra Lateral Direita -->
+            <aside class="sidebar">
+                <!-- Mini Calendário -->
+                <div class="card mini-calendar-card">
+                    <div class="mini-cal-header">
+                        <button class="nav-arrow-sm"><i data-lucide="chevron-left"></i></button>
+                        <strong>Dezembro 2026</strong>
+                        <button class="nav-arrow-sm"><i data-lucide="chevron-right"></i></button>
+                    </div>
+                    <div class="mini-cal-grid" id="miniCalendarGrid">
+                        <!-- Dias gerados via JS -->
+                    </div>
+                </div>
+
+                <!-- Lembretes Automáticos -->
+                <div class="card toggle-card">
+                    <span>Lembretes Automáticos</span>
+                    <label class="switch">
+                        <input type="checkbox" id="autoRemindersToggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <section class="print-only" id="pdfReadingsSection">
+        <h1>Programação de Leituras Diárias</h1>
+        <p class="print-subtitle">Leituras programadas</p>
+        <table class="pdf-table">
+            <thead>
+                <tr>
+                    <th>Data e dia</th>
+                    <th>Leitor atribuído</th>
+                    <th>Texto / leitura</th>
+                    <th>Horário</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody id="pdfReadingsBody"></tbody>
+        </table>
+    </section>
+
+    <!-- Modal para Programar Nova Leitura -->
+    <div class="modal-overlay" id="readingModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="readingModalTitle">Programar Nova Leitura</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="readingForm">
+                <div class="form-group">
+                    <label for="inputDate">Data</label>
+                    <input type="date" id="inputDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="inputReader">Leitor Atribuído</label>
+                    <input type="text" id="inputReader" placeholder="Nome do leitor" required>
+                </div>
+                <div class="form-group">
+                    <label for="inputText">Texto / Leitura</label>
+                    <input type="text" id="inputText" placeholder="Referência bíblica ou título da leitura" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="inputTime">Horário</label>
+                        <input type="time" id="inputTime" value="08:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStatus">Situação</label>
+                        <select id="inputStatus">
+                            <option value="Confirmado">Confirmado</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline" id="cancelModalBtn">Cancelar</button>
+                    <button type="submit" class="btn-primary" id="saveReadingBtn">Salvar leitura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay confirmation-overlay" id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" aria-describedby="confirmDeleteMessage">
+        <div class="modal confirm-modal">
+            <div class="modal-header">
+                <h2 id="confirmDeleteTitle">Confirmar exclusão</h2>
+            </div>
+            <p id="confirmDeleteMessage">
+                Deseja realmente excluir a leitura de <strong id="confirmDeleteReader"></strong>
+                (<span id="confirmDeleteDate"></span>)?
+            </p>
+            <div class="modal-footer">
+                <button type="button" class="btn-outline" id="cancelDeleteBtn">Não</button>
+                <button type="button" class="btn-danger" id="confirmDeleteBtn">Sim, excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
